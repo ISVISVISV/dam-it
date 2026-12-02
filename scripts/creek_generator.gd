@@ -441,8 +441,11 @@ static func create_faceted_rock_mesh(radii: Vector3, seed_val: int, is_slab: boo
 	sphere.radial_segments = 12 if is_slab else 10
 	sphere.rings = 6 if is_slab else 7
 
+	var base_mesh := ArrayMesh.new()
+	base_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sphere.get_mesh_arrays())
+
 	var mdt := MeshDataTool.new()
-	mdt.create_from_surface(sphere, 0)
+	mdt.create_from_surface(base_mesh, 0)
 
 	# Random plane chiseling directions for stylized Provençal limestone facets
 	var dirs: Array[Vector3] = []

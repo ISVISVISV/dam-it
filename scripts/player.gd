@@ -302,5 +302,6 @@ func _raycast_center(max_dist: float, mask: int) -> Dictionary:
 	var origin := camera.global_position
 	var end := origin + (-camera.global_transform.basis.z) * max_dist
 	var query := PhysicsRayQueryParameters3D.create(origin, end, mask)
-	query.exclude = [get_rid()]
+	var excl: Array[RID] = [get_rid()]
+	query.exclude = excl
 	return space.intersect_ray(query)

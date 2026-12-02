@@ -136,9 +136,10 @@ func _make_tex(w: int, h: int, fmt: RenderingDevice.DataFormat, usage: int, init
 	tf.height = h
 	tf.texture_type = RenderingDevice.TEXTURE_TYPE_2D
 	tf.usage_bits = usage
-	if init_bytes.is_empty():
-		return rd.texture_create(tf, RDTextureView.new(), [])
-	return rd.texture_create(tf, RDTextureView.new(), [init_bytes])
+	var data: Array[PackedByteArray] = []
+	if not init_bytes.is_empty():
+		data.append(init_bytes)
+	return rd.texture_create(tf, RDTextureView.new(), data)
 
 
 func _make_img_uniform(binding: int, tex_rid: RID) -> RDUniform:
@@ -221,30 +222,33 @@ func _init_gpu_resources(state_bytes: PackedByteArray) -> void:
 	_us_brush.resize(2)
 	for s in range(2):
 		var s_out := 1 - s
-		_us_obstacle[s] = rd.uniform_set_create([
+		var u_obs: Array[RDUniform] = [
 			_make_img_uniform(0, _state_tex[s]),
 			_make_img_uniform(1, _obstacle_tex),
 			_make_buf_uniform(2, _stone_buf_rid),
-		], _sh_obstacle, 0)
+		]
+		_us_obstacle[s] = rd.uniform_set_create(u_obs, _sh_obstacle, 0)
 
-		_us_brush[s] = rd.uniform_set_create([
+		var u_br: Array[RDUniform] = [
 			_make_img_uniform(0, _state_tex[s]),
 			_make_img_uniform(1, _obstacle_tex),
 			_make_img_uniform(2, _state_tex[s_out]),
-		], _sh_brush, 0)
+		]
+		_us_brush[s] = rd.uniform_set_create(u_br, _sh_brush, 0)
 
 	_us_flux.resize(4)
 	for s in range(2):
 		for f in range(2):
 			var f_out := 1 - f
-			_us_flux[s * 2 + f] = rd.uniform_set_create([
+			var u_flx: Array[RDUniform] = [
 				_make_img_uniform(0, _state_tex[s]),
 				_make_img_uniform(1, _obstacle_tex),
 				_make_img_uniform(2, _flux1_tex[f]),
 				_make_img_uniform(3, _flux2_tex[f]),
 				_make_img_uniform(4, _flux1_tex[f_out]),
 				_make_img_uniform(5, _flux2_tex[f_out]),
-			], _sh_flux, 0)
+			]
+			_us_flux[s * 2 + f] = rd.uniform_set_create(u_flx, _sh_flux, 0)
 
 	_us_water.resize(8)
 	for s in range(2):
@@ -252,7 +256,7 @@ func _init_gpu_resources(state_bytes: PackedByteArray) -> void:
 		for f in range(2):
 			for fl in range(2):
 				var fl_out := 1 - fl
-				_us_water[s * 4 + f * 2 + fl] = rd.uniform_set_create([
+				var u_wat: Array[RDUniform] = [
 					_make_img_uniform(0, _state_tex[s]),
 					_make_img_uniform(1, _flux1_tex[f]),
 					_make_img_uniform(2, _flux2_tex[f]),
@@ -260,7 +264,8 @@ func _init_gpu_resources(state_bytes: PackedByteArray) -> void:
 					_make_img_uniform(4, _obstacle_tex),
 					_make_img_uniform(5, _state_tex[s_out]),
 					_make_img_uniform(6, _flow_tex[fl_out]),
-				], _sh_water, 0)
+				]
+				_us_water[s * 4 + f * 2 + fl] = rd.uniform_set_create(u_wat, _sh_water, 0)
 
 	_us_erosion.resize(4)
 	_us_pack.resize(4)
@@ -268,22 +273,24 @@ func _init_gpu_resources(state_bytes: PackedByteArray) -> void:
 		var s_out := 1 - s
 		for fl in range(2):
 			var fl_out := 1 - fl
-			_us_erosion[s * 2 + fl] = rd.uniform_set_create([
+			var u_ero: Array[RDUniform] = [
 				_make_img_uniform(0, _state_tex[s]),
 				_make_img_uniform(1, _flow_tex[fl]),
 				_make_img_uniform(2, _obstacle_tex),
 				_make_img_uniform(3, _state_tex[s_out]),
 				_make_img_uniform(4, _flow_tex[fl_out]),
-			], _sh_erosion, 0)
+			]
+			_us_erosion[s * 2 + fl] = rd.uniform_set_create(u_ero, _sh_erosion, 0)
 
-			_us_pack[s * 2 + fl] = rd.uniform_set_create([
+			var u_pck: Array[RDUniform] = [
 				_make_img_uniform(0, _state_tex[s]),
 				_make_img_uniform(1, _flow_tex[fl]),
 				_make_img_uniform(2, _obstacle_tex),
 				_make_img_uniform(3, _disp_height_rid),
 				_make_img_uniform(4, _disp_flow_rid),
 				_make_img_uniform(5, _phys_small_rid),
-			], _sh_pack, 0)
+			]
+			_us_pack[s * 2 + fl] = rd.uniform_set_create(u_pck, _sh_pack, 0)
 
 	# Initial visual pack so frame 0 renders exact terrain & creek immediately!
 	var cl := rd.compute_list_begin()

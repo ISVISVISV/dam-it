@@ -62,26 +62,26 @@ func _setup_materials() -> void:
 		_sky_mat = world_env.environment.sky.sky_material as ShaderMaterial
 
 	_terrain_mat = ShaderMaterial.new()
-	_terrain_mat.shader = load("res://shaders/terrain.gdshader")
+	_terrain_mat.shader = load("res://shaders/terrain.gdshader") as Shader
 	_terrain_mat.set_shader_parameter("disp_height", water_sim.disp_height_tex)
 	_terrain_mat.set_shader_parameter("disp_flow", water_sim.disp_flow_tex)
 	_terrain_mat.set_shader_parameter("world_size", WaterSimGPU.WORLD_SIZE)
 	_terrain_mat.set_shader_parameter("grid_size", float(WaterSimGPU.GRID_W))
 
 	_water_mat = ShaderMaterial.new()
-	_water_mat.shader = load("res://shaders/water.gdshader")
+	_water_mat.shader = load("res://shaders/water.gdshader") as Shader
 	_water_mat.set_shader_parameter("disp_height", water_sim.disp_height_tex)
 	_water_mat.set_shader_parameter("disp_flow", water_sim.disp_flow_tex)
 	_water_mat.set_shader_parameter("world_size", WaterSimGPU.WORLD_SIZE)
 	_water_mat.set_shader_parameter("grid_size", float(WaterSimGPU.GRID_W))
 
 	_stone_mat = ShaderMaterial.new()
-	_stone_mat.shader = load("res://shaders/stone.gdshader")
+	_stone_mat.shader = load("res://shaders/stone.gdshader") as Shader
 	_stone_mat.set_shader_parameter("disp_height", water_sim.disp_height_tex)
 	_stone_mat.set_shader_parameter("world_size", WaterSimGPU.WORLD_SIZE)
 
 	_backdrop_mat = ShaderMaterial.new()
-	_backdrop_mat.shader = load("res://shaders/backdrop.gdshader")
+	_backdrop_mat.shader = load("res://shaders/backdrop.gdshader") as Shader
 
 
 func _unhandled_input(event: InputEvent) -> void:
