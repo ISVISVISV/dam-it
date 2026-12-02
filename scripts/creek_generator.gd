@@ -378,8 +378,8 @@ static func _build_provencal_bridge(parent: Node3D, stone_mat: ShaderMaterial) -
 		# Low warm limestone parapets along both sides of the footbridge
 		var wall_h := 0.62
 		var wall_t := 0.28
-		for side in [-1.0, 1.0]:
-			var wz0 := bridge_z + side * (deck_w * 0.5 - wall_t * 0.5)
+		for side: float in [-1.0, 1.0]:
+			var wz0: float = bridge_z + side * (deck_w * 0.5 - wall_t * 0.5)
 			_add_box(st,
 				Vector3(x0, top0, wz0 - wall_t * 0.5),
 				Vector3(x1, top1 + wall_h, wz0 + wall_t * 0.5),

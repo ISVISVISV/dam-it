@@ -143,10 +143,10 @@ func _build_ui() -> void:
 
 
 func set_active_tool(tool_id: int) -> void:
-	for id in _tool_panels.keys():
+	for id: int in _tool_panels.keys():
 		var panel: PanelContainer = _tool_panels[id]
 		var lbl: Label = _tool_labels[id]
-		var active := (id == tool_id)
+		var active: bool = (id == tool_id)
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.94, 0.84, 0.58, 0.92) if active else Color(0.12, 0.11, 0.10, 0.62)
 		sb.border_color = Color(1.0, 0.95, 0.78, 0.95) if active else Color(0.92, 0.88, 0.78, 0.28)

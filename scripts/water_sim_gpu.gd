@@ -374,8 +374,8 @@ func _step_render_thread(dt: float, storm: float) -> void:
 	if do_stones and not stone_bytes.is_empty():
 		rd.buffer_update(_stone_buf_rid, 0, stone_bytes.size(), stone_bytes)
 
-	var gx := GRID_W / 8
-	var gy := GRID_H / 8
+	var gx: int = GRID_W >> 3
+	var gy: int = GRID_H >> 3
 
 	var cl := rd.compute_list_begin()
 
@@ -457,7 +457,7 @@ func _dispatch_pack(cl: int) -> void:
 	rd.compute_list_bind_compute_pipeline(cl, _pl_pack)
 	rd.compute_list_bind_uniform_set(cl, _us_pack[_s_idx * 2 + _fl_idx], 0)
 	rd.compute_list_set_push_constant(cl, pc_pack, pc_pack.size())
-	rd.compute_list_dispatch(cl, GRID_W / 8, GRID_H / 8, 1)
+	rd.compute_list_dispatch(cl, GRID_W >> 3, GRID_H >> 3, 1)
 
 
 func _on_phys_readback(data: PackedByteArray) -> void:
