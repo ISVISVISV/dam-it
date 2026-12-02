@@ -1,0 +1,98 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/world_manager.gd" id="1_wm"]
+[ext_resource type="Shader" path="res://shaders/sky.gdshader" id="2_sky"]
+[ext_resource type="Script" path="res://scripts/water_sim_gpu.gd" id="3_sim"]
+[ext_resource type="Script" path="res://scripts/terrain_mesh.gd" id="4_terr"]
+[ext_resource type="Script" path="res://scripts/water_mesh.gd" id="5_wat"]
+[ext_resource type="Script" path="res://scripts/stone_system.gd" id="6_stone"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="7_player"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="8_hud"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("2_sky")
+shader_parameter/day_zenith = Color(0.18, 0.47, 0.84, 1)
+shader_parameter/day_mid = Color(0.46, 0.73, 0.94, 1)
+shader_parameter/day_horizon = Color(0.97, 0.92, 0.8, 1)
+shader_parameter/storm_zenith = Color(0.15, 0.21, 0.3, 1)
+shader_parameter/storm_horizon = Color(0.45, 0.5, 0.56, 1)
+shader_parameter/ground_color = Color(0.36, 0.39, 0.3, 1)
+shader_parameter/storm_amount = 0.0
+
+[sub_resource type="Sky" id="Sky_provence"]
+sky_material = SubResource("ShaderMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_provence"]
+background_mode = 2
+sky = SubResource("Sky_provence")
+ambient_light_source = 3
+ambient_light_energy = 0.65
+tonemap_mode = 3
+tonemap_exposure = 1.04
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_intensity = 1.15
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+sdfgi_energy = 0.85
+glow_enabled = true
+glow_intensity = 0.35
+glow_bloom = 0.08
+glow_hdr_threshold = 1.15
+fog_enabled = true
+fog_mode = 0
+fog_light_color = Color(0.84, 0.87, 0.86, 1)
+fog_sun_scatter = 0.25
+fog_density = 0.0014
+fog_aerial_perspective = 0.45
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.36
+height = 1.72
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_wm")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_provence")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.7134, 0.4211, -0.5608, 0, 0.7993, 0.6009, 0.7008, 0.4287, -0.5709, 25.6, 26, 25.6)
+light_color = Color(1, 0.94, 0.82, 1)
+light_energy = 1.75
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.4
+directional_shadow_mode = 2
+directional_shadow_max_distance = 160.0
+
+[node name="WaterSimGPU" type="Node" parent="."]
+script = ExtResource("3_sim")
+
+[node name="TerrainMesh" type="Node3D" parent="."]
+script = ExtResource("4_terr")
+
+[node name="WaterMesh" type="MeshInstance3D" parent="."]
+script = ExtResource("5_wat")
+
+[node name="StoneSystem" type="Node3D" parent="."]
+script = ExtResource("6_stone")
+
+[node name="BackdropRoot" type="Node3D" parent="."]
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 6, 26)
+script = ExtResource("7_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.54, 0)
+fov = 72.0
+near = 0.06
+far = 500.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("8_hud")
