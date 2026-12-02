@@ -7,7 +7,7 @@ const CELL_SIZE := 0.10
 const WORLD_SIZE := 51.2
 const PHYS_W := 128
 const PHYS_H := 128
-const MAX_STONES := 96
+const MAX_STONES := 192
 const STONE_STRIDE_FLOATS := 20 # 5 * vec4 = 80 bytes
 
 var rd: RenderingDevice
@@ -21,9 +21,9 @@ var disp_flow_tex: Texture2DRD
 # Simulation parameters
 var source_cx := 25.6
 var source_rad := 2.0
-var inflow_rate := 0.68
+var inflow_rate := 1.15
 var storm_factor := 0.0
-var substeps_per_frame := 5
+var substeps_per_frame := 10
 
 # Compute shader & pipeline RIDs
 var _sh_obstacle := RID()
@@ -409,10 +409,10 @@ func _step_render_thread(dt: float, storm: float) -> void:
 		_s_idx = 1 - _s_idx
 
 	# 3) Shallow-water substeps (virtual pipe flux + water height/velocity/foam)
-	var sub_dt := clampf(dt / float(substeps_per_frame), 0.002, 0.011)
+	var sub_dt := clampf(dt / float(substeps_per_frame), 0.0012, 0.0048)
 	var pc_flux := PackedFloat32Array([
 		float(GRID_W), float(GRID_H), CELL_SIZE, sub_dt,
-		9.81, 0.965, 0.0, 0.0
+		9.81, 1.35, 0.0, 0.0
 	]).to_byte_array()
 	var pc_water := PackedFloat32Array([
 		float(GRID_W), float(GRID_H), CELL_SIZE, sub_dt,

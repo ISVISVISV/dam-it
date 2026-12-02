@@ -49,21 +49,20 @@ void fragment() {
 	float bands = sin(v_local_pos.y * 18.0 + grain * 3.5) * 0.5 + 0.5;
 
 	vec3 base = stone_tint.rgb;
-	vec3 warm_hi = base * vec3(1.10, 1.07, 1.01);
-	vec3 cool_lo = base * vec3(0.78, 0.80, 0.84);
-	vec3 col = mix(cool_lo, warm_hi, smoothstep(0.2, 0.85, grain * 0.65 + bands * 0.35));
-	col *= mix(0.92, 1.06, fleck);
+	vec3 warm_hi = base * vec3(1.16, 1.10, 1.00);
+	vec3 cool_lo = base * vec3(0.66, 0.69, 0.74);
+	vec3 col = mix(cool_lo, warm_hi, smoothstep(0.18, 0.86, grain * 0.62 + bands * 0.38));
+	col *= mix(0.86, 1.09, fleck);
 
 	// Subtle sunlit warm olive-moss kiss on dry upward-facing crevices
 	float up = clamp(v_world_n.y, 0.0, 1.0);
-	float moss = smoothstep(0.68, 0.92, up) * smoothstep(0.55, 0.80, grain) * 0.22;
+	float moss = smoothstep(0.62, 0.90, up) * smoothstep(0.48, 0.78, grain) * 0.32;
 
 	// Live creek waterline wetness sampled straight from GPU disp_height!
 	vec2 sim_uv = clamp(v_world_pos.xz / world_size, vec2(0.0), vec2(1.0));
 	vec4 dh = texture(disp_height, sim_uv);
 	float water_y = dh.g;
 	float depth = dh.b;
-	// Also sample 4 nearby cells because stone's own cell may have pushed water aside
 	float du = 3.0 / 512.0;
 	vec4 dL = texture(disp_height, clamp(sim_uv - vec2(du, 0.0), vec2(0.0), vec2(1.0)));
 	vec4 dR = texture(disp_height, clamp(sim_uv + vec2(du, 0.0), vec2(0.0), vec2(1.0)));
@@ -77,13 +76,12 @@ void fragment() {
 	if (dD.b > 0.005) local_wy = max(local_wy, dD.g);
 
 	float above_water = v_world_pos.y - local_wy;
-	float wet = smoothstep(0.085, -0.015, above_water);
-	// Tiny lacy foam kiss right along the waterline
-	float foam_ring = smoothstep(0.032, 0.0, abs(above_water)) * smoothstep(0.38, 0.72, fleck) * step(-50.0, local_wy);
+	float wet = smoothstep(0.10, -0.015, above_water);
+	float foam_ring = smoothstep(0.030, 0.0, abs(above_water)) * smoothstep(0.42, 0.76, fleck) * step(-50.0, local_wy);
 
-	col = mix(col, vec3(0.38, 0.47, 0.25), moss * (1.0 - wet));
-	col = mix(col, col * vec3(0.45, 0.48, 0.50), wet * 0.90);
-	col = mix(col, vec3(0.95, 0.97, 0.95), foam_ring * 0.45);
+	col = mix(col, vec3(0.24, 0.36, 0.14), moss * (1.0 - wet));
+	col = mix(col, col * vec3(0.36, 0.40, 0.42), wet * 0.92);
+	col = mix(col, vec3(0.96, 0.97, 0.94), foam_ring * 0.48);
 
 	// Gentle warm rim glow when player looks at a pickable stone
 	float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 2.4);

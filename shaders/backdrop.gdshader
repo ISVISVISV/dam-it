@@ -36,14 +36,14 @@ void fragment() {
 	float mid = vnoise(wp * 0.11 + vec2(macro * 2.0, -macro * 1.5));
 	float slope = 1.0 - clamp(v_world_n.y, 0.0, 1.0);
 
-	// Cévennes / Provence terraced limestone cliffs + warm Mediterranean maquis hills
+	// Cévennes / Provence terraced limestone cliffs + rich Mediterranean maquis hills
 	float strata = sin(v_world_pos.y * 0.85 + macro * 4.5) * 0.5 + 0.5;
-	vec3 limestone_hi = vec3(0.84, 0.78, 0.67);
-	vec3 limestone_ochre = vec3(0.72, 0.61, 0.49);
-	vec3 cliff_col = mix(limestone_ochre, limestone_hi, smoothstep(0.25, 0.82, strata * 0.65 + mid * 0.35));
+	vec3 limestone_hi = vec3(0.76, 0.67, 0.53);
+	vec3 limestone_ochre = vec3(0.58, 0.46, 0.34);
+	vec3 cliff_col = mix(limestone_ochre, limestone_hi, smoothstep(0.22, 0.82, strata * 0.65 + mid * 0.35));
 
-	vec3 maquis_dark = vec3(0.28, 0.39, 0.22);
-	vec3 maquis_sun = vec3(0.50, 0.56, 0.30);
+	vec3 maquis_dark = vec3(0.18, 0.30, 0.13);
+	vec3 maquis_sun = vec3(0.40, 0.47, 0.20);
 	vec3 meadow_col = mix(maquis_dark, maquis_sun, smoothstep(0.2, 0.82, macro * 0.55 + mid * 0.45));
 
 	// Hints of sun-drenched Provence lavender fields on gentle distant slopes

@@ -26,25 +26,28 @@ sky_material = SubResource("ShaderMaterial_sky")
 background_mode = 2
 sky = SubResource("Sky_provence")
 ambient_light_source = 3
-ambient_light_energy = 0.65
+ambient_light_energy = 0.34
 tonemap_mode = 3
-tonemap_exposure = 1.04
+tonemap_exposure = 1.02
 tonemap_white = 6.0
 ssao_enabled = true
-ssao_intensity = 1.15
-sdfgi_enabled = true
-sdfgi_use_occlusion = true
-sdfgi_energy = 0.85
+ssao_radius = 1.1
+ssao_intensity = 1.65
+sdfgi_enabled = false
 glow_enabled = true
-glow_intensity = 0.35
-glow_bloom = 0.08
-glow_hdr_threshold = 1.15
+glow_intensity = 0.28
+glow_bloom = 0.06
+glow_hdr_threshold = 1.25
 fog_enabled = true
 fog_mode = 0
-fog_light_color = Color(0.84, 0.87, 0.86, 1)
-fog_sun_scatter = 0.25
-fog_density = 0.0014
-fog_aerial_perspective = 0.45
+fog_light_color = Color(0.78, 0.83, 0.84, 1)
+fog_sun_scatter = 0.22
+fog_density = 0.0012
+fog_aerial_perspective = 0.40
+adjustment_enabled = true
+adjustment_brightness = 0.98
+adjustment_contrast = 1.12
+adjustment_saturation = 1.20
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.36
@@ -58,11 +61,11 @@ environment = SubResource("Environment_provence")
 
 [node name="SunLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.7134, 0.4211, -0.5608, 0, 0.7993, 0.6009, 0.7008, 0.4287, -0.5709, 25.6, 26, 25.6)
-light_color = Color(1, 0.94, 0.82, 1)
-light_energy = 1.75
+light_color = Color(1, 0.90, 0.72, 1)
+light_energy = 2.15
 shadow_enabled = true
-shadow_bias = 0.03
-shadow_normal_bias = 1.4
+shadow_bias = 0.08
+shadow_normal_bias = 2.2
 directional_shadow_mode = 2
 directional_shadow_max_distance = 160.0
 

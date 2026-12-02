@@ -68,34 +68,32 @@ void main() {
 	float d_old = st.a;
 	float d_new = max(0.0, d_old + (total_in - total_out) * u.dt);
 
-	// Upstream Cévennes mountain spring / cascade inflow (z cells 4..18)
+	// Upstream Cévennes mountain spring / cascade inflow
 	float wx = (float(id.x) + 0.5) * u.cell_size;
 	float wz = (float(id.y) + 0.5) * u.cell_size;
 	float dx_src = (wx - u.source_cx) / max(u.source_rad, 0.5);
-	float dz_src = (wz - 2.0) / 1.4;
+	float dz_src = (wz - 2.2) / 1.5;
 	float r2 = dx_src * dx_src + dz_src * dz_src;
 	if (r2 < 1.0) {
 		float falloff = (1.0 - r2);
-		float rate = u.inflow_rate * mix(1.0, 2.75, clamp(u.storm_factor, 0.0, 1.0));
+		float rate = u.inflow_rate * mix(1.0, 2.5, clamp(u.storm_factor, 0.0, 1.0));
 		d_new += falloff * rate * u.dt;
 	}
 
-	// Light summer rain across whole basin during storm mode
-	if (u.storm_factor > 0.05 && id.y > 4 && id.y < gh - 8) {
-		d_new += u.storm_factor * 0.008 * u.dt;
+	// Open fast downstream outflow past the stone bridge so the valley drains cleanly!
+	if (id.y >= gh - 16) {
+		float drain = smoothstep(float(gh - 16), float(gh - 2), float(id.y));
+		d_new *= max(0.0, 1.0 - drain * 22.0 * u.dt);
 	}
-
-	// Open downstream outflow sink (past bridge at z >= 50.4 m)
-	if (id.y >= gh - 6) {
-		float drain = smoothstep(float(gh - 6), float(gh - 1), float(id.y));
-		d_new *= max(0.0, 1.0 - drain * 12.0 * u.dt);
+	// Gentle side-edge drain if a huge flood spills all the way to X borders
+	if (id.x < 4 || id.x >= gw - 4) {
+		d_new *= max(0.0, 1.0 - 12.0 * u.dt);
 	}
-	// Very gentle evaporation on razor-thin stray films so dry gravel stays crisp
-	if (d_new < 0.0025) {
-		d_new = max(0.0, d_new - 0.003 * u.dt);
+	// Crisp evaporation of ultra-thin stray films
+	if (d_new < 0.002) {
+		d_new = max(0.0, d_new - 0.006 * u.dt);
 	}
-	// Clamp extreme spikes
-	d_new = min(d_new, 3.5);
+	d_new = min(d_new, 3.0);
 
 	// Compute physical horizontal velocity (m/s) from net directional pipe flux
 	float qx = 0.5 * ((inL - f1.x) + (f1.y - inR) + 0.707 * ((inUL - f2.x) + (inDL - f2.z) + (f2.y - inUR) + (f2.w - inDR)));
@@ -103,19 +101,18 @@ void main() {
 
 	float d_avg = 0.5 * (d_old + d_new);
 	vec2 vel = vec2(0.0);
-	if (d_avg > 0.004) {
-		float denom = max(d_avg, 0.025);
+	if (d_avg > 0.003) {
+		float denom = max(d_avg, 0.022);
 		vel = vec2(qx, qz) * u.cell_size / denom;
 		float spd_raw = length(vel);
-		if (spd_raw > 5.5) {
-			vel *= 5.5 / spd_raw;
+		if (spd_raw > 7.5) {
+			vel *= 7.5 / spd_raw;
 		}
 	}
-	// Smooth velocity slightly to reduce checkerboarding
-	vel = mix(fl.rg, vel, 0.45);
+	vel = mix(fl.rg, vel, 0.55);
 	float spd = length(vel);
 
-	// Stylized whitewater foam generation (rapids, steep drops, stone crests, spring head)
+	// Lively whitewater foam: rapids, steep riffle ledges, stone wakes & dam spillovers!
 	float g_here = st.r + st.g + st.b;
 	float s_here = max(g_here, ob.r);
 	vec4 st_d = imageLoad(state_in, clamp(id + ivec2(0, 1), ivec2(0), ivec2(gw - 1, gh - 1)));
@@ -125,28 +122,24 @@ void main() {
 
 	float foam_gen = 0.0;
 	if (d_new > 0.008) {
-		// Fast rapids foam
-		foam_gen += smoothstep(0.65, 2.2, spd) * 1.45;
-		// Water spilling over riffle ledges or stone dam crests
-		foam_gen += smoothstep(0.18, 0.65, drop_slope) * smoothstep(0.15, 0.7, spd) * 2.2;
-		// Extra churn directly over submerged stones
+		foam_gen += smoothstep(0.85, 2.8, spd) * 2.1;
+		foam_gen += smoothstep(0.16, 0.60, drop_slope) * smoothstep(0.20, 0.85, spd) * 3.0;
 		if (ob.g > 0.5 && ob.r > g_here) {
-			foam_gen += smoothstep(0.25, 1.1, spd) * 1.3;
+			foam_gen += smoothstep(0.25, 1.2, spd) * 1.8;
 		}
-		// Spring splash foam at headwaters
 		if (r2 < 1.1) {
-			foam_gen += (1.0 - min(r2, 1.0)) * 2.0;
+			foam_gen += (1.0 - min(r2, 1.0)) * 2.5;
 		}
 	}
 
-	// Advect previous foam gently downstream for frothy whitewater trails!
-	vec2 prev_pos = vec2(id) - vel * (u.dt / u.cell_size) * 1.2;
+	// Advect foam briskly downstream for natural frothy trails
+	vec2 prev_pos = vec2(id) - vel * (u.dt / u.cell_size) * 1.35;
 	ivec2 adv_id = clamp(ivec2(round(prev_pos)), ivec2(0), ivec2(gw - 1, gh - 1));
-	float prev_foam = mix(fl.a, imageLoad(flow_in, adv_id).a, 0.55);
+	float prev_foam = mix(fl.a, imageLoad(flow_in, adv_id).a, 0.65);
 
-	float foam = prev_foam * exp(-1.65 * u.dt) + foam_gen * u.dt;
+	float foam = prev_foam * exp(-2.2 * u.dt) + foam_gen * u.dt;
 	if (d_new < 0.005) {
-		foam *= exp(-8.0 * u.dt);
+		foam *= exp(-10.0 * u.dt);
 	}
 	foam = clamp(foam, 0.0, 1.35);
 

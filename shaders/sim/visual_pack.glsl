@@ -32,31 +32,50 @@ void main() {
 	float ground_h = st.r + st.g + st.b;
 	float loose = st.g + st.b;
 	float depth = st.a;
-	float s_here = max(ground_h, ob.r);
+	bool on_stone = (ob.g > 0.5 && ob.r > ground_h + 0.01);
 
-	// Smooth water surface height:
-	// Wet cells use true water surface; dry cells next to water stay flush with neighbor waterline
-	// so water triangles never tent upward over dry rocks or banks!
-	float water_y = s_here + depth;
-	if (depth < 0.0025) {
-		float w_sum = 0.0;
-		float w_cnt = 0.0;
-		ivec2 offs[4] = ivec2[4](ivec2(-1, 0), ivec2(1, 0), ivec2(0, -1), ivec2(0, 1));
-		for (int i = 0; i < 4; i++) {
-			ivec2 np = clamp(id + offs[i], ivec2(0), ivec2(gw - 1, gh - 1));
-			vec4 nst = imageLoad(state_in, np);
-			if (nst.a > 0.003) {
-				vec4 nob = imageLoad(obstacle_in, np);
-				float ns = max(nst.r + nst.g + nst.b, nob.r);
-				w_sum += ns + nst.a;
-				w_cnt += 1.0;
-			}
+	// Sample surrounding non-stone wet waterline to prevent jagged water spikes on boulder edges!
+	float w_sum = 0.0;
+	float w_cnt = 0.0;
+	const ivec2 offs[8] = ivec2[8](
+		ivec2(-1, 0), ivec2(1, 0), ivec2(0, -1), ivec2(0, 1),
+		ivec2(-2, 0), ivec2(2, 0), ivec2(0, -2), ivec2(0, 2)
+	);
+	for (int i = 0; i < 8; i++) {
+		ivec2 np = clamp(id + offs[i], ivec2(0), ivec2(gw - 1, gh - 1));
+		vec4 nst = imageLoad(state_in, np);
+		vec4 nob = imageLoad(obstacle_in, np);
+		float ng = nst.r + nst.g + nst.b;
+		bool n_stone = (nob.g > 0.5 && nob.r > ng + 0.01);
+		if (nst.a > 0.004 && !n_stone) {
+			w_sum += ng + nst.a;
+			w_cnt += 1.0;
 		}
+	}
+	float neigh_water_y = (w_cnt > 0.0) ? (w_sum / w_cnt) : (ground_h - 0.03);
+
+	float water_y = ground_h + depth;
+	float vis_depth = depth;
+
+	if (on_stone) {
+		// If water is genuinely overflowing over the top of a stone (e.g. a dam crest),
+		// render the spillway smoothly; otherwise tuck the water mesh flush into the boulder base!
+		if (depth > 0.022 && (w_cnt == 0.0 || neigh_water_y > ob.r - 0.06)) {
+			float spill_t = smoothstep(0.022, 0.065, depth);
+			float base_y = (w_cnt > 0.0) ? neigh_water_y : ob.r;
+			water_y = mix(base_y - 0.01, ob.r + depth, spill_t);
+			vis_depth = depth * spill_t;
+		} else {
+			water_y = (w_cnt > 0.0) ? (neigh_water_y - 0.015) : (ground_h - 0.04);
+			vis_depth = 0.0;
+		}
+	} else if (depth < 0.003) {
 		if (w_cnt > 0.0) {
-			water_y = min(w_sum / w_cnt - 0.008, ground_h + 0.004);
+			water_y = min(neigh_water_y - 0.008, ground_h + 0.004);
 		} else {
 			water_y = ground_h - 0.03;
 		}
+		vis_depth = 0.0;
 	}
 
 	// Material blend tag:
@@ -65,7 +84,7 @@ void main() {
 	float clay_ratio = (loose > 1e-4) ? (st.b / loose) : 0.0;
 	float mat_tag = loose_mask * (0.45 + 0.55 * clay_ratio);
 
-	imageStore(disp_height_out, id, vec4(ground_h, water_y, depth, mat_tag));
+	imageStore(disp_height_out, id, vec4(ground_h, water_y, vis_depth, mat_tag));
 
 	float spd = length(fl.rg);
 	imageStore(disp_flow_out, id, vec4(fl.r, fl.g, spd, clamp(fl.a, 0.0, 1.0)));

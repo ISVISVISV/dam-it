@@ -89,15 +89,15 @@ static func evaluate_valley_height(wx: float, wz: float) -> Dictionary:
 	var bar_shift := 0.65 * sin(wz * 0.118 - 0.55)
 	var bank_dist := absf(dx - bar_shift * 0.35)
 
-	# Smooth U-shaped cobble channel rising into gently sloped banks & limestone valley walls
-	var ch_t := _smoothstep(hw * 0.58, hw * 1.45, bank_dist)
-	var bank_rise := ch_t * 0.78
+	# Smooth U-shaped cobble channel rising into well-defined banks & limestone valley walls
+	var ch_t := _smoothstep(hw * 0.55, hw * 1.42, bank_dist)
+	var bank_rise := ch_t * 1.18
 
 	# Secondary valley hillside rise toward east/west gorge edges
 	var valley_t := _smoothstep(hw * 1.25, 22.0, abs_dx)
 	var hill_noise := (_fbm(wx * 0.085, wz * 0.085) - 0.45) * 1.65
 	var terraces := sin((abs_dx * 0.32 + hill_noise * 0.4) * 3.14159) * 0.14 * valley_t
-	var valley_rise := pow(valley_t, 1.48) * 5.6 + hill_noise * valley_t + terraces
+	var valley_rise := pow(valley_t, 1.48) * 5.8 + hill_noise * valley_t + terraces
 
 	# Upstream spring headwall cleft at z < 2.2 m
 	var head_wall := (1.0 - _smoothstep(0.4, 3.0, wz)) * _smoothstep(hw * 0.65, hw * 2.0, abs_dx) * 1.8
@@ -123,7 +123,7 @@ static func evaluate_valley_height(wx: float, wz: float) -> Dictionary:
 
 	# Pre-fill realistic flowing water column in channel so rapids run immediately on Frame 1
 	var total_g := bedrock_h + gravel_h + clay_h
-	var water_target := bed_y + 0.38
+	var water_target := bed_y + 0.36
 	var water_d := maxf(0.0, water_target - total_g)
 	if abs_dx > hw * 1.35:
 		water_d = 0.0
@@ -175,36 +175,55 @@ static func generate_initial_state() -> Dictionary:
 	var spawn_h := float(evaluate_valley_height(spawn_x, spawn_z)["total"])
 	var spawn_pos := Vector3(spawn_x, spawn_h + 1.05, spawn_z)
 
-	# Collect natural scatter positions for movable limestone slabs & river cobbles
+	# Generous natural stone bars & creek-bank piles (168 movable stones!)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 20260714 # Sunny Provence July 14th!
+	rng.seed = 20260714
 	var stone_spots: Array[Dictionary] = []
 
-	# 1) Generous cluster right near the player's pebble bar & Chokepoint 1 (immediate fun!)
-	for _i in range(28):
-		var wz := rng.randf_range(14.5, 30.5)
+	# 1) Dense stone piles right around the spawn pebble bar & Chokepoint 1 (immediate dam building!)
+	for _i in range(74):
+		var wz := rng.randf_range(13.5, 29.5)
 		var cx := creek_center_x(wz)
 		var hw := creek_half_width(wz)
-		var side := -1.0 if rng.randf() < 0.45 else 1.0
-		var wx := cx + side * rng.randf_range(hw * 0.45, hw * 1.55)
+		var side := -1.0 if rng.randf() < 0.42 else 1.0
+		var wx := cx + side * rng.randf_range(hw * 0.25, hw * 1.65)
 		var h_info := evaluate_valley_height(wx, wz)
-		var is_slab := rng.randf() < 0.56
+		var r_pick := rng.randf()
+		var size_class := 0 if r_pick < 0.42 else (1 if r_pick < 0.76 else 2)
 		stone_spots.append({
-			"pos": Vector3(wx, float(h_info["total"]) + 0.14, wz),
-			"is_slab": is_slab,
+			"pos": Vector3(wx, float(h_info["total"]) + 0.16, wz),
+			"is_slab": size_class == 0 or (size_class == 1 and rng.randf() < 0.5),
+			"size_class": size_class,
 		})
 
-	# 2) Additional stones scattered upstream (near cascade) and downstream (toward arched bridge)
-	for _i in range(34):
-		var wz := rng.randf_range(6.0, 43.0)
+	# 2) Rich cluster around Chokepoint 2 & downstream pools toward the arched bridge
+	for _i in range(54):
+		var wz := rng.randf_range(29.5, 42.8)
 		var cx := creek_center_x(wz)
 		var hw := creek_half_width(wz)
 		var wx := cx + rng.randf_range(-hw * 1.65, hw * 1.65)
 		var h_info := evaluate_valley_height(wx, wz)
-		var is_slab := rng.randf() < 0.44
+		var r_pick := rng.randf()
+		var size_class := 0 if r_pick < 0.36 else (1 if r_pick < 0.72 else 2)
 		stone_spots.append({
-			"pos": Vector3(wx, float(h_info["total"]) + 0.14, wz),
-			"is_slab": is_slab,
+			"pos": Vector3(wx, float(h_info["total"]) + 0.16, wz),
+			"is_slab": size_class == 0 or (size_class == 1 and rng.randf() < 0.5),
+			"size_class": size_class,
+		})
+
+	# 3) Upstream cascade boulders & cobbles (z = 5..14 m)
+	for _i in range(40):
+		var wz := rng.randf_range(5.2, 13.8)
+		var cx := creek_center_x(wz)
+		var hw := creek_half_width(wz)
+		var wx := cx + rng.randf_range(-hw * 1.55, hw * 1.55)
+		var h_info := evaluate_valley_height(wx, wz)
+		var r_pick := rng.randf()
+		var size_class := 0 if r_pick < 0.38 else (1 if r_pick < 0.72 else 2)
+		stone_spots.append({
+			"pos": Vector3(wx, float(h_info["total"]) + 0.16, wz),
+			"is_slab": size_class == 0,
+			"size_class": size_class,
 		})
 
 	return {

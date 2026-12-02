@@ -113,14 +113,14 @@ func _apply_weather(storm: float) -> void:
 		_backdrop_mat.set_shader_parameter("storm_amount", storm)
 
 	if sun_light != null:
-		# Warm golden Provençal afternoon -> silver-indigo summer cloudburst
-		sun_light.light_energy = lerpf(1.75, 0.52, storm)
-		sun_light.light_color = Color(1.0, 0.94, 0.82).lerp(Color(0.70, 0.79, 0.90), storm)
+		# Warm golden Provençal afternoon -> dramatic silver-indigo summer cloudburst
+		sun_light.light_energy = lerpf(2.15, 0.58, storm)
+		sun_light.light_color = Color(1.0, 0.90, 0.72).lerp(Color(0.66, 0.76, 0.88), storm)
 
 	if world_env != null and world_env.environment != null:
-		world_env.environment.ambient_light_energy = lerpf(0.65, 0.45, storm)
-		world_env.environment.fog_light_color = Color(0.84, 0.87, 0.86).lerp(Color(0.45, 0.50, 0.56), storm)
-		world_env.environment.fog_density = lerpf(0.0014, 0.0042, storm)
+		world_env.environment.ambient_light_energy = lerpf(0.34, 0.28, storm)
+		world_env.environment.fog_light_color = Color(0.78, 0.83, 0.84).lerp(Color(0.40, 0.46, 0.52), storm)
+		world_env.environment.fog_density = lerpf(0.0012, 0.0040, storm)
 
 
 func _reset_creek() -> void:
